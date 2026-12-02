@@ -1008,3 +1008,94 @@
     font-size: 12px;
   }
 }
+/* =========================================================
+   ON AIR — FLOATING SUCCESS TOAST
+   Rendered directly inside document.body
+========================================================= */
+
+.oa-credits-notice.oa-toast-portal {
+  position: fixed !important;
+
+  left: 50% !important;
+  right: auto !important;
+  top: auto !important;
+
+  bottom: calc(
+    22px + env(safe-area-inset-bottom, 0px)
+  ) !important;
+
+  transform: translateX(-50%);
+
+  z-index: 13001 !important;
+
+  box-sizing: border-box;
+
+  width: min(760px, calc(100vw - 28px));
+
+  margin: 0 !important;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+
+  padding: 14px 18px;
+
+  border: 1px solid rgba(199, 168, 107, .55);
+
+  background: rgba(5, 12, 20, .96);
+
+  color: #F7EDE3;
+
+  font-family: "Cairo", "Tajawal", sans-serif;
+
+  font-size: 13px;
+  line-height: 1.9;
+
+  box-shadow: 0 12px 40px rgba(0, 0, 0, .4);
+
+  animation: oa-toast-slide-up .45s
+    cubic-bezier(.2, .7, .2, 1) both;
+}
+
+.oa-credits-notice.oa-toast-portal p {
+  margin: 0;
+  color: #F7EDE3;
+}
+
+.oa-credits-notice.oa-toast-portal button {
+  flex: 0 0 auto;
+
+  border: 0;
+  background: transparent;
+
+  color: #E1D7CC;
+
+  font-size: 23px;
+  cursor: pointer;
+}
+
+@keyframes oa-toast-slide-up {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 35px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+@media (max-width: 600px) {
+  .oa-credits-notice.oa-toast-portal {
+    width: calc(100vw - 28px);
+
+    bottom: calc(
+      16px + env(safe-area-inset-bottom, 0px)
+    ) !important;
+
+    padding: 12px 14px;
+    font-size: 12px;
+  }
+}
