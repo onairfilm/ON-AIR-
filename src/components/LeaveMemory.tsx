@@ -1,7 +1,6 @@
 import {
   useCallback,
   useEffect,
-  
   useRef,
   useState,
   type ChangeEvent,
@@ -18,7 +17,6 @@ type Memory = {
   name: string;
   message: string;
   created_at: string;
-
 };
 
 type Notice = {
@@ -27,8 +25,7 @@ type Notice = {
 };
 
 const SUPABASE_URL =
- 
-import.meta.env.VITE_SUPABASE_URL?.replace(/\/+$/, "") ?? "";
+  import.meta.env.VITE_SUPABASE_URL?.replace(/\/+$/, "") ?? "";
 const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY ?? "";
 
 const PAGE_SIZE = 500;
@@ -61,10 +58,9 @@ const COPY = {
     submit: "إرسال الذكرى",
     submitting: "جاري الإرسال...",
     success:
-  "وصلت ذكراك، وبقت جزء من حكايتنا. شكرًا إنك سيبتلنا أثر حلو يفضل معانا ❤️",
+      "وصلت ذكراك، وبقت جزء من حكايتنا. شكرًا إنك سيبتلنا أثر حلو يفضل معانا ❤️",
     error: "حصلت مشكلة أثناء إرسال الذكرى. حاول مرة تانية.",
     required: "اكتب اسمك والذكرى الأول.",
-  
     configError: "راجعي إعدادات الاتصال بـ Supabase في ملف .env.local.",
     close: "إغلاق",
     dismiss: "إخفاء",
@@ -96,11 +92,10 @@ const COPY = {
     cancel: "Cancel",
     submit: "Send memory",
     submitting: "Sending...",
-  success:
-  "Your memory is now part of our story. Thank you for leaving a little piece of yourself with us. ❤️",
+    success:
+      "Your memory is now part of our story. Thank you for leaving a little piece of yourself with us. ❤️",
     error: "Something went wrong while sending your memory.",
     required: "Please enter your name and memory.",
-
     configError: "Check your Supabase settings in .env.local.",
     close: "Close",
     dismiss: "Dismiss",
@@ -115,13 +110,19 @@ function getInitialLanguage(): Language {
 
 function formatMemoryDate(value: string, language: Language): string {
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return COPY[language].dateFallback;
 
-  return new Intl.DateTimeFormat(language === "ar" ? "ar-EG" : "en-US", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  }).format(date);
+  if (Number.isNaN(date.getTime())) {
+    return COPY[language].dateFallback;
+  }
+
+  return new Intl.DateTimeFormat(
+    language === "ar" ? "ar-EG" : "en-US",
+    {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+    }
+  ).format(date);
 }
 
 export default function LeaveMemory() {
@@ -138,6 +139,7 @@ export default function LeaveMemory() {
   const [notice, setNotice] = useState<Notice | null>(null);
 
   const creditsListRef = useRef<HTMLDivElement | null>(null);
+
   const copy = COPY[language];
   const isConfigured = Boolean(SUPABASE_URL && SUPABASE_KEY);
 
@@ -154,6 +156,7 @@ export default function LeaveMemory() {
     };
 
     window.addEventListener("onair-language-change", onLanguageChange);
+
     const observer = new MutationObserver(() => syncLanguage());
 
     observer.observe(document.documentElement, {
@@ -162,7 +165,10 @@ export default function LeaveMemory() {
     });
 
     return () => {
-      window.removeEventListener("onair-language-change", onLanguageChange);
+      window.removeEventListener(
+        "onair-language-change",
+        onLanguageChange
+      );
       observer.disconnect();
     };
   }, []);
@@ -188,6 +194,7 @@ export default function LeaveMemory() {
             approved: "eq.true",
             order: "created_at.desc",
           });
+
           const end = start + PAGE_SIZE - 1;
 
           const response = await fetch(
@@ -210,9 +217,11 @@ export default function LeaveMemory() {
           }
 
           const page = (await response.json()) as Memory[];
+
           allMemories.push(...page);
 
           if (page.length < PAGE_SIZE) break;
+
           start += PAGE_SIZE;
         }
 
@@ -220,9 +229,14 @@ export default function LeaveMemory() {
         setLoadError("");
       } catch (error) {
         console.error("ON AIR MEMORY LOAD ERROR:", error);
-        if (!silent) setLoadError(copy.loadError);
+
+        if (!silent) {
+          setLoadError(copy.loadError);
+        }
       } finally {
-        if (!silent) setLoading(false);
+        if (!silent) {
+          setLoading(false);
+        }
       }
     },
     [copy.configError, copy.loadError, isConfigured]
@@ -230,22 +244,31 @@ export default function LeaveMemory() {
 
   useEffect(() => {
     void loadMemories();
-    const interval = window.setInterval(() => void loadMemories(true), 60000);
+
+    const interval = window.setInterval(
+      () => void loadMemories(true),
+      60000
+    );
+
     return () => window.clearInterval(interval);
   }, [loadMemories]);
 
   /* Reveal approved credits as they enter the viewport. */
   useEffect(() => {
     const list = creditsListRef.current;
+
     if (!list) return;
 
     const entries = Array.from(
       list.querySelectorAll<HTMLElement>(".oa-credits-entry")
     );
+
     if (entries.length === 0) return;
 
     if (typeof IntersectionObserver === "undefined") {
-      entries.forEach((entry) => entry.classList.add("is-visible"));
+      entries.forEach((entry) =>
+        entry.classList.add("is-visible")
+      );
       return;
     }
 
@@ -258,10 +281,14 @@ export default function LeaveMemory() {
           }
         });
       },
-      { threshold: 0.12, rootMargin: "0px 0px -32px 0px" }
+      {
+        threshold: 0.12,
+        rootMargin: "0px 0px -32px 0px",
+      }
     );
 
     entries.forEach((entry) => observer.observe(entry));
+
     return () => observer.disconnect();
   }, [approvedMemories.length, loading]);
 
@@ -270,11 +297,15 @@ export default function LeaveMemory() {
     if (!modalOpen) return;
 
     const onEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setModalOpen(false);
+      if (event.key === "Escape") {
+        setModalOpen(false);
+      }
     };
 
     const oldOverflow = document.body.style.overflow;
+
     document.body.style.overflow = "hidden";
+
     window.addEventListener("keydown", onEscape);
 
     return () => {
@@ -283,8 +314,10 @@ export default function LeaveMemory() {
     };
   }, [modalOpen]);
 
-  /* Save every new message as pending. It is never inserted into local UI state. */
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+  /* Save every new message as pending. */
+  const handleSubmit = async (
+    event: FormEvent<HTMLFormElement>
+  ) => {
     event.preventDefault();
 
     if (website.trim()) return;
@@ -293,12 +326,18 @@ export default function LeaveMemory() {
     const cleanMessage = message.trim();
 
     if (!cleanName || !cleanMessage) {
-      setNotice({ type: "error", message: copy.required });
+      setNotice({
+        type: "error",
+        message: copy.required,
+      });
       return;
     }
 
     if (!isConfigured) {
-      setNotice({ type: "error", message: copy.configError });
+      setNotice({
+        type: "error",
+        message: copy.configError,
+      });
       return;
     }
 
@@ -306,20 +345,23 @@ export default function LeaveMemory() {
     setNotice(null);
 
     try {
-      const response = await fetch(`${SUPABASE_URL}/rest/v1/sticky_notes`, {
-        method: "POST",
-        headers: {
-          apikey: SUPABASE_KEY,
-          "Content-Type": "application/json",
-          Prefer: "return=minimal",
-        },
-        body: JSON.stringify({
-          name: cleanName.slice(0, MAX_NAME_LENGTH),
-          message: cleanMessage.slice(0, MAX_MESSAGE_LENGTH),
-          color: "navy",
-          approved: false,
-        }),
-      });
+      const response = await fetch(
+        `${SUPABASE_URL}/rest/v1/sticky_notes`,
+        {
+          method: "POST",
+          headers: {
+            apikey: SUPABASE_KEY,
+            "Content-Type": "application/json",
+            Prefer: "return=minimal",
+          },
+          body: JSON.stringify({
+            name: cleanName.slice(0, MAX_NAME_LENGTH),
+            message: cleanMessage.slice(0, MAX_MESSAGE_LENGTH),
+            color: "navy",
+            approved: false,
+          }),
+        }
+      );
 
       if (!response.ok) {
         throw new Error(
@@ -327,15 +369,23 @@ export default function LeaveMemory() {
         );
       }
 
-      // Do not add the submitted memory to the public list or local state.
+      // The submitted memory stays pending until approved.
       setName("");
       setMessage("");
       setWebsite("");
       setModalOpen(false);
-      setNotice({ type: "success", message: copy.success });
+
+      setNotice({
+        type: "success",
+        message: copy.success,
+      });
     } catch (error) {
       console.error("ON AIR MEMORY SUBMIT ERROR:", error);
-      setNotice({ type: "error", message: copy.error });
+
+      setNotice({
+        type: "error",
+        message: copy.error,
+      });
     } finally {
       setSubmitting(false);
     }
@@ -347,6 +397,7 @@ export default function LeaveMemory() {
       dir={language === "ar" ? "rtl" : "ltr"}
       aria-labelledby="oa-credits-title"
     >
+      {/* SECTION HEADING */}
       <header className="oa-credits-heading">
         <div className="oa-credits-kicker" dir="ltr">
           <span className="oa-credits-rec" />
@@ -360,10 +411,13 @@ export default function LeaveMemory() {
         </div>
 
         <h2 id="oa-credits-title">{copy.title}</h2>
+
         <p>{copy.description}</p>
       </header>
 
+      {/* MEMORY ARCHIVE */}
       <div className="oa-credits-archive">
+        {/* ARCHIVE HEADER AND MEMORY COUNT */}
         <div className="oa-credits-archive-head" dir="ltr">
           <div className="oa-credits-archive-label">
             <span className="oa-credits-index">09</span>
@@ -371,45 +425,102 @@ export default function LeaveMemory() {
           </div>
 
           <div className="oa-credits-total" aria-live="polite">
-            <strong>{String(approvedMemories.length).padStart(2, "0")}</strong>
+            <strong>
+              {String(approvedMemories.length).padStart(2, "0")}
+            </strong>
+
             <span>{copy.countLabel}</span>
           </div>
         </div>
 
+        {/* LEAVE A MEMORY BUTTON — MOVED ABOVE THE MESSAGES */}
+        <div className="oa-credits-cta-wrap">
+          <div className="oa-credits-cta-rule" />
+
+          <button
+            className="oa-credits-cta"
+            type="button"
+            onClick={() => {
+              setNotice(null);
+              setModalOpen(true);
+            }}
+          >
+            <span aria-hidden="true">＋</span>
+            <strong>{copy.leave}</strong>
+            <span aria-hidden="true">↗</span>
+          </button>
+
+          <div className="oa-credits-cta-rule" />
+        </div>
+
+        {/* APPROVED MEMORIES */}
         {loading ? (
-          <div className="oa-credits-state" aria-live="polite">
+          <div
+            className="oa-credits-state"
+            aria-live="polite"
+          >
             <span className="oa-credits-loader" />
             <p>{copy.loading}</p>
           </div>
         ) : loadError && approvedMemories.length === 0 ? (
-          <div className="oa-credits-state" aria-live="polite">
+          <div
+            className="oa-credits-state"
+            aria-live="polite"
+          >
             <p>{loadError}</p>
-            <button type="button" onClick={() => void loadMemories()}>
+
+            <button
+              type="button"
+              onClick={() => void loadMemories()}
+            >
               {copy.retry}
             </button>
           </div>
         ) : approvedMemories.length === 0 ? (
           <div className="oa-credits-state">
             <span className="oa-credits-empty-mark">✳</span>
+
             <h3>{copy.emptyTitle}</h3>
+
             <p>{copy.emptyDescription}</p>
           </div>
         ) : (
-          <div className="oa-credits-list" ref={creditsListRef}>
+          <div
+            className="oa-credits-list"
+            ref={creditsListRef}
+          >
             {approvedMemories.map((memory, index) => (
-              <article className="oa-credits-entry" key={memory.id}>
-                <div className="oa-credits-entry-number" dir="ltr">
+              <article
+                className="oa-credits-entry"
+                key={memory.id}
+              >
+                <div
+                  className="oa-credits-entry-number"
+                  dir="ltr"
+                >
                   <span>
-                    {String(approvedMemories.length - index).padStart(3, "0")}
+                    {String(
+                      approvedMemories.length - index
+                    ).padStart(3, "0")}
                   </span>
+
                   <i />
                 </div>
 
                 <div className="oa-credits-entry-copy">
-                  <p className="oa-credits-quote">{memory.message}</p>
+                  <p className="oa-credits-quote">
+                    {memory.message}
+                  </p>
+
                   <div className="oa-credits-byline">
                     <strong>{memory.name}</strong>
-                    <span>{formatMemoryDate(memory.created_at, language)}</span>
+
+                    <span>
+                      {formatMemoryDate(
+                        memory.created_at,
+                        language
+                      )}
+                    </span>
                   </div>
                 </div>
               </article>
@@ -417,32 +528,24 @@ export default function LeaveMemory() {
           </div>
         )}
 
-        <div className="oa-credits-archive-foot" dir="ltr">
+        {/* ARCHIVE FOOTER */}
+        <div
+          className="oa-credits-archive-foot"
+          dir="ltr"
+        >
           <span>ON AIR — THE STORY CONTINUES</span>
           <span>{copy.endLine}</span>
         </div>
       </div>
 
-      <div className="oa-credits-cta-wrap">
-        <div className="oa-credits-cta-rule" />
-        <button
-          className="oa-credits-cta"
-          type="button"
-          onClick={() => {
-            setNotice(null);
-            setModalOpen(true);
-          }}
-        >
-          <span aria-hidden="true">＋</span>
-          <strong>{copy.leave}</strong>
-          <span aria-hidden="true">↗</span>
-        </button>
-        <div className="oa-credits-cta-rule" />
-      </div>
-
+      {/* SUCCESS / ERROR NOTICE */}
       {notice && (
-        <div className={`oa-credits-notice is-${notice.type}`} role="status">
+        <div
+          className={`oa-credits-notice is-${notice.type}`}
+          role="status"
+        >
           <p>{notice.message}</p>
+
           <button
             type="button"
             onClick={() => setNotice(null)}
@@ -453,11 +556,16 @@ export default function LeaveMemory() {
         </div>
       )}
 
+      {/* MEMORY FORM MODAL */}
       {modalOpen && (
         <div
           className="oa-credits-modal-backdrop"
-          onMouseDown={(event: ReactMouseEvent<HTMLDivElement>) => {
-            if (event.target === event.currentTarget) setModalOpen(false);
+          onMouseDown={(
+            event: ReactMouseEvent<HTMLDivElement>
+          ) => {
+            if (event.target === event.currentTarget) {
+              setModalOpen(false);
+            }
           }}
         >
           <div
@@ -466,8 +574,12 @@ export default function LeaveMemory() {
             aria-modal="true"
             aria-labelledby="oa-credits-form-title"
           >
-            <div className="oa-credits-modal-top" dir="ltr">
+            <div
+              className="oa-credits-modal-top"
+              dir="ltr"
+            >
               <span>NEW MEMORY / ARCHIVE 009</span>
+
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
@@ -478,25 +590,40 @@ export default function LeaveMemory() {
             </div>
 
             <div className="oa-credits-modal-heading">
-              <span className="oa-credits-modal-mark">✳</span>
-              <h3 id="oa-credits-form-title">{copy.formTitle}</h3>
+              <span className="oa-credits-modal-mark">
+                ✳
+              </span>
+
+              <h3 id="oa-credits-form-title">
+                {copy.formTitle}
+              </h3>
+
               <p>{copy.formDescription}</p>
             </div>
 
-            <form className="oa-credits-form" onSubmit={handleSubmit}>
+            <form
+              className="oa-credits-form"
+              onSubmit={handleSubmit}
+            >
               {notice?.type === "error" && (
-                <p className="oa-credits-form-error" role="alert">
+                <p
+                  className="oa-credits-form-error"
+                  role="alert"
+                >
                   {notice.message}
                 </p>
               )}
 
-              <label htmlFor="oa-credits-name">{copy.name}</label>
+              <label htmlFor="oa-credits-name">
+                {copy.name}
+              </label>
+
               <input
                 id="oa-credits-name"
                 value={name}
-                onChange={(event: ChangeEvent<HTMLInputElement>) =>
-                  setName(event.target.value)
-                }
+                onChange={(
+                  event: ChangeEvent<HTMLInputElement>
+                ) => setName(event.target.value)}
                 placeholder={copy.namePlaceholder}
                 maxLength={MAX_NAME_LENGTH}
                 autoComplete="name"
@@ -505,7 +632,10 @@ export default function LeaveMemory() {
               />
 
               <div className="oa-credits-message-label">
-                <label htmlFor="oa-credits-message">{copy.message}</label>
+                <label htmlFor="oa-credits-message">
+                  {copy.message}
+                </label>
+
                 <span dir="ltr">
                   {message.length}/{MAX_MESSAGE_LENGTH}
                 </span>
@@ -514,26 +644,28 @@ export default function LeaveMemory() {
               <textarea
                 id="oa-credits-message"
                 value={message}
-                onChange={(event: ChangeEvent<HTMLTextAreaElement>) =>
-                  setMessage(event.target.value)
-                }
+                onChange={(
+                  event: ChangeEvent<HTMLTextAreaElement>
+                ) => setMessage(event.target.value)}
                 placeholder={copy.messagePlaceholder}
                 maxLength={MAX_MESSAGE_LENGTH}
                 rows={5}
                 required
               />
 
+              {/* HONEYPOT FIELD */}
               <input
                 className="oa-credits-honeypot"
                 value={website}
-                onChange={(event: ChangeEvent<HTMLInputElement>) =>
-                  setWebsite(event.target.value)
-                }
+                onChange={(
+                  event: ChangeEvent<HTMLInputElement>
+                ) => setWebsite(event.target.value)}
                 tabIndex={-1}
                 autoComplete="off"
                 aria-hidden="true"
               />
 
+              {/* FORM ACTIONS */}
               <div className="oa-credits-form-actions">
                 <button
                   type="button"
@@ -549,13 +681,18 @@ export default function LeaveMemory() {
                   className="oa-credits-submit"
                   disabled={submitting || !isConfigured}
                 >
-                  {submitting ? copy.submitting : copy.submit}
+                  {submitting
+                    ? copy.submitting
+                    : copy.submit}
+
                   <span>↗</span>
                 </button>
               </div>
 
               {!isConfigured && (
-                <p className="oa-credits-form-error">{copy.configError}</p>
+                <p className="oa-credits-form-error">
+                  {copy.configError}
+                </p>
               )}
             </form>
           </div>
