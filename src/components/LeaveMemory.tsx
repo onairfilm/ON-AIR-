@@ -1,4 +1,3 @@
-
 import {
   useCallback,
   useEffect,
@@ -263,13 +262,11 @@ export default function LeaveMemory() {
             `${SUPABASE_URL}/rest/v1/sticky_notes?${query.toString()}`,
             {
               method: "GET",
-
               headers: {
                 apikey: SUPABASE_KEY,
                 "Range-Unit": "items",
                 Range: `${start}-${end}`,
               },
-
               cache: "no-store",
             }
           );
@@ -404,6 +401,25 @@ export default function LeaveMemory() {
     };
   }, [modalOpen]);
 
+  /* Automatically hide successful notifications. */
+  useEffect(() => {
+    if (
+      !notice ||
+      notice.type !== "success" ||
+      modalOpen
+    ) {
+      return;
+    }
+
+    const timeout = window.setTimeout(() => {
+      setNotice(null);
+    }, 4500);
+
+    return () => {
+      window.clearTimeout(timeout);
+    };
+  }, [notice, modalOpen]);
+
   /* Submit a new memory as pending approval. */
   const handleSubmit = async (
     event: FormEvent<HTMLFormElement>
@@ -441,21 +457,17 @@ export default function LeaveMemory() {
         `${SUPABASE_URL}/rest/v1/sticky_notes`,
         {
           method: "POST",
-
           headers: {
             apikey: SUPABASE_KEY,
             "Content-Type": "application/json",
             Prefer: "return=minimal",
           },
-
           body: JSON.stringify({
             name: cleanName.slice(0, MAX_NAME_LENGTH),
-
             message: cleanMessage.slice(
               0,
               MAX_MESSAGE_LENGTH
             ),
-
             color: "navy",
             approved: false,
           }),
@@ -467,12 +479,6 @@ export default function LeaveMemory() {
           `Supabase insert failed (${response.status}): ${await response.text()}`
         );
       }
-
-      /*
-       * Successful submission:
-       * Close the modal and show the success message
-       * underneath the "Leave us a memory" button.
-       */
 
       setName("");
       setMessage("");
@@ -583,7 +589,7 @@ export default function LeaveMemory() {
           <div className="oa-credits-cta-rule" />
         </div>
 
-        {/* SUCCESS MESSAGE — DIRECTLY UNDER THE BUTTON */}
+        {/* FLOATING SUCCESS NOTIFICATION */}
         {notice?.type === "success" &&
           !modalOpen && (
             <div
@@ -655,8 +661,7 @@ export default function LeaveMemory() {
                   >
                     <span>
                       {String(
-                        approvedMemories.length -
-                          index
+                        approvedMemories.length - index
                       ).padStart(3, "0")}
                     </span>
 
@@ -822,10 +827,10 @@ export default function LeaveMemory() {
               <div className="oa-credits-form-actions">
                 <button
                   type="button"
-                  className="oa-credits-cancel"
+className="oa-credits-cancel"
                   onClick={() => setModalOpen(false)}
                   disabled={submitting}
-           >
+                >
                   {copy.cancel}
                 </button>
 
@@ -852,7 +857,7 @@ export default function LeaveMemory() {
             </form>
           </div>
         </div>
-      )}
+)}
     </section>
   );
 }
