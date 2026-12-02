@@ -1,3 +1,4 @@
+
 import {
   useCallback,
   useEffect,
@@ -26,7 +27,9 @@ type Notice = {
 
 const SUPABASE_URL =
   import.meta.env.VITE_SUPABASE_URL?.replace(/\/+$/, "") ?? "";
-const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY ?? "";
+
+const SUPABASE_KEY =
+  import.meta.env.VITE_SUPABASE_ANON_KEY ?? "";
 
 const PAGE_SIZE = 500;
 const MAX_NAME_LENGTH = 40;
@@ -39,31 +42,47 @@ const COPY = {
     title: "الفيلم هيخلص… بس حكايتنا مش هتخلص.",
     description:
       "قبل ما آخر مشهد يخلص، متنساش تسيب لنا ذكرى أو كلمة حلوة. حاجة صغيرة نرجعلها بعدين، وتفكّرنا إن الحكاية دي كانت حقيقية… وإن أثرها لسه عايش جوانا.",
+
     reelLabel: "A COLLECTION OF MOMENTS",
     countLabel: "ذكرى محفوظة",
     scene: "لقطة",
+
     emptyTitle: "لسه مستنيين أول ذكرى",
     emptyDescription: "خلي كلمتك أول سطر في حكاية ON AIR.",
+
     loading: "بنفتح الأرشيف...",
     loadError: "مش قادرين نحمّل الذكريات دلوقتي.",
     retry: "حاول تاني",
+
     leave: "سيب لنا ذكرى",
+
     formTitle: "احكيلنا ذكرى",
-    formDescription: "لحظة أو موقف أو كلمة تحب تفضل جزء من حكايتنا.",
+    formDescription:
+      "لحظة أو موقف أو كلمة تحب تفضل جزء من حكايتنا.",
+
     name: "اسمك",
     namePlaceholder: "اكتب اسمك",
+
     message: "الذكرى",
-    messagePlaceholder: "اكتب الذكرى اللي حابب تسيبها هنا...",
+    messagePlaceholder:
+      "اكتب الذكرى اللي حابب تسيبها هنا...",
+
     cancel: "إلغاء",
     submit: "إرسال الذكرى",
     submitting: "جاري الإرسال...",
+
     success:
       "وصلت ذكراك، وبقت جزء من حكايتنا. شكرًا إنك سيبتلنا أثر حلو يفضل معانا ❤️",
+
     error: "حصلت مشكلة أثناء إرسال الذكرى. حاول مرة تانية.",
     required: "اكتب اسمك والذكرى الأول.",
-    configError: "راجعي إعدادات الاتصال بـ Supabase في ملف .env.local.",
+
+    configError:
+      "راجعي إعدادات الاتصال بـ Supabase في ملف .env.local.",
+
     close: "إغلاق",
     dismiss: "إخفاء",
+
     dateFallback: "من أرشيف ON AIR",
     endLine: "حكايتنا مكملة بعد آخر مشهد",
   },
@@ -74,41 +93,63 @@ const COPY = {
     title: "The film may end, but our story won't.",
     description:
       "Before the final scene fades, leave us a memory or a kind word. Something we can return to and remember that this story was real, and its impact is still with us.",
+
     reelLabel: "A COLLECTION OF MOMENTS",
     countLabel: "MEMORIES SAVED",
     scene: "FRAME",
+
     emptyTitle: "We're waiting for the first memory",
-    emptyDescription: "Make your words the first line in the ON AIR story.",
+    emptyDescription:
+      "Make your words the first line in the ON AIR story.",
+
     loading: "Opening the archive...",
     loadError: "We couldn't load the memories right now.",
     retry: "Try again",
+
     leave: "Leave us a memory",
+
     formTitle: "Leave us a memory",
-    formDescription: "A moment, a story, or a few words worth keeping.",
+    formDescription:
+      "A moment, a story, or a few words worth keeping.",
+
     name: "Your name",
     namePlaceholder: "Enter your name",
+
     message: "Your memory",
-    messagePlaceholder: "Write the memory you want to leave here...",
+    messagePlaceholder:
+      "Write the memory you want to leave here...",
+
     cancel: "Cancel",
     submit: "Send memory",
     submitting: "Sending...",
+
     success:
       "Your memory is now part of our story. Thank you for leaving a little piece of yourself with us. ❤️",
+
     error: "Something went wrong while sending your memory.",
     required: "Please enter your name and memory.",
-    configError: "Check your Supabase settings in .env.local.",
+
+    configError:
+      "Check your Supabase settings in .env.local.",
+
     close: "Close",
     dismiss: "Dismiss",
+
     dateFallback: "From the ON AIR archive",
     endLine: "OUR STORY LIVES BEYOND THE FINAL FRAME",
   },
 } as const;
 
 function getInitialLanguage(): Language {
-  return localStorage.getItem("onair-language") === "en" ? "en" : "ar";
+  return localStorage.getItem("onair-language") === "en"
+    ? "en"
+    : "ar";
 }
 
-function formatMemoryDate(value: string, language: Language): string {
+function formatMemoryDate(
+  value: string,
+  language: Language
+): string {
   const date = new Date(value);
 
   if (Number.isNaN(date.getTime())) {
@@ -126,38 +167,56 @@ function formatMemoryDate(value: string, language: Language): string {
 }
 
 export default function LeaveMemory() {
-  const [language, setLanguage] = useState<Language>(getInitialLanguage);
-  const [approvedMemories, setApprovedMemories] = useState<Memory[]>([]);
+  const [language, setLanguage] =
+    useState<Language>(getInitialLanguage);
+
+  const [approvedMemories, setApprovedMemories] =
+    useState<Memory[]>([]);
+
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
 
   const [modalOpen, setModalOpen] = useState(false);
+
   const [name, setName] = useState("");
   const [message, setMessage] = useState("");
   const [website, setWebsite] = useState("");
+
   const [submitting, setSubmitting] = useState(false);
   const [notice, setNotice] = useState<Notice | null>(null);
 
   const creditsListRef = useRef<HTMLDivElement | null>(null);
 
   const copy = COPY[language];
-  const isConfigured = Boolean(SUPABASE_URL && SUPABASE_KEY);
 
-  /* Keep the section synchronized with the site's language switch. */
+  const isConfigured = Boolean(
+    SUPABASE_URL && SUPABASE_KEY
+  );
+
+  /* Synchronize with the site's language switch. */
   useEffect(() => {
     const syncLanguage = (next?: Language) => {
       setLanguage(
-        next === "ar" || next === "en" ? next : getInitialLanguage()
+        next === "ar" || next === "en"
+          ? next
+          : getInitialLanguage()
       );
     };
 
     const onLanguageChange = (event: Event) => {
-      syncLanguage((event as CustomEvent<Language>).detail);
+      syncLanguage(
+        (event as CustomEvent<Language>).detail
+      );
     };
 
-    window.addEventListener("onair-language-change", onLanguageChange);
+    window.addEventListener(
+      "onair-language-change",
+      onLanguageChange
+    );
 
-    const observer = new MutationObserver(() => syncLanguage());
+    const observer = new MutationObserver(() => {
+      syncLanguage();
+    });
 
     observer.observe(document.documentElement, {
       attributes: true,
@@ -169,11 +228,12 @@ export default function LeaveMemory() {
         "onair-language-change",
         onLanguageChange
       );
+
       observer.disconnect();
     };
   }, []);
 
-  /* Only approved memories are requested for the public archive. */
+  /* Load approved memories only. */
   const loadMemories = useCallback(
     async (silent = false) => {
       if (!isConfigured) {
@@ -182,7 +242,9 @@ export default function LeaveMemory() {
         return;
       }
 
-      if (!silent) setLoading(true);
+      if (!silent) {
+        setLoading(true);
+      }
 
       try {
         const allMemories: Memory[] = [];
@@ -201,11 +263,13 @@ export default function LeaveMemory() {
             `${SUPABASE_URL}/rest/v1/sticky_notes?${query.toString()}`,
             {
               method: "GET",
+
               headers: {
                 apikey: SUPABASE_KEY,
                 "Range-Unit": "items",
                 Range: `${start}-${end}`,
               },
+
               cache: "no-store",
             }
           );
@@ -216,11 +280,14 @@ export default function LeaveMemory() {
             );
           }
 
-          const page = (await response.json()) as Memory[];
+          const page =
+            (await response.json()) as Memory[];
 
           allMemories.push(...page);
 
-          if (page.length < PAGE_SIZE) break;
+          if (page.length < PAGE_SIZE) {
+            break;
+          }
 
           start += PAGE_SIZE;
         }
@@ -228,7 +295,10 @@ export default function LeaveMemory() {
         setApprovedMemories(allMemories);
         setLoadError("");
       } catch (error) {
-        console.error("ON AIR MEMORY LOAD ERROR:", error);
+        console.error(
+          "ON AIR MEMORY LOAD ERROR:",
+          error
+        );
 
         if (!silent) {
           setLoadError(copy.loadError);
@@ -239,9 +309,14 @@ export default function LeaveMemory() {
         }
       }
     },
-    [copy.configError, copy.loadError, isConfigured]
+    [
+      copy.configError,
+      copy.loadError,
+      isConfigured,
+    ]
   );
 
+  /* Initial loading and automatic refresh. */
   useEffect(() => {
     void loadMemories();
 
@@ -250,25 +325,32 @@ export default function LeaveMemory() {
       60000
     );
 
-    return () => window.clearInterval(interval);
+    return () => {
+      window.clearInterval(interval);
+    };
   }, [loadMemories]);
 
-  /* Reveal approved credits as they enter the viewport. */
+  /* Reveal memories when they enter the viewport. */
   useEffect(() => {
     const list = creditsListRef.current;
 
     if (!list) return;
 
     const entries = Array.from(
-      list.querySelectorAll<HTMLElement>(".oa-credits-entry")
+      list.querySelectorAll<HTMLElement>(
+        ".oa-credits-entry"
+      )
     );
 
     if (entries.length === 0) return;
 
-    if (typeof IntersectionObserver === "undefined") {
-      entries.forEach((entry) =>
-        entry.classList.add("is-visible")
-      );
+    if (
+      typeof IntersectionObserver === "undefined"
+    ) {
+      entries.forEach((entry) => {
+        entry.classList.add("is-visible");
+      });
+
       return;
     }
 
@@ -287,12 +369,16 @@ export default function LeaveMemory() {
       }
     );
 
-    entries.forEach((entry) => observer.observe(entry));
+    entries.forEach((entry) => {
+      observer.observe(entry);
+    });
 
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+    };
   }, [approvedMemories.length, loading]);
 
-  /* Modal controls and page scroll lock. */
+  /* Modal controls and scroll lock. */
   useEffect(() => {
     if (!modalOpen) return;
 
@@ -310,11 +396,15 @@ export default function LeaveMemory() {
 
     return () => {
       document.body.style.overflow = oldOverflow;
-      window.removeEventListener("keydown", onEscape);
+
+      window.removeEventListener(
+        "keydown",
+        onEscape
+      );
     };
   }, [modalOpen]);
 
-  /* Save every new message as pending. */
+  /* Submit a new memory as pending approval. */
   const handleSubmit = async (
     event: FormEvent<HTMLFormElement>
   ) => {
@@ -330,6 +420,7 @@ export default function LeaveMemory() {
         type: "error",
         message: copy.required,
       });
+
       return;
     }
 
@@ -338,6 +429,7 @@ export default function LeaveMemory() {
         type: "error",
         message: copy.configError,
       });
+
       return;
     }
 
@@ -349,14 +441,21 @@ export default function LeaveMemory() {
         `${SUPABASE_URL}/rest/v1/sticky_notes`,
         {
           method: "POST",
+
           headers: {
             apikey: SUPABASE_KEY,
             "Content-Type": "application/json",
             Prefer: "return=minimal",
           },
+
           body: JSON.stringify({
             name: cleanName.slice(0, MAX_NAME_LENGTH),
-            message: cleanMessage.slice(0, MAX_MESSAGE_LENGTH),
+
+            message: cleanMessage.slice(
+              0,
+              MAX_MESSAGE_LENGTH
+            ),
+
             color: "navy",
             approved: false,
           }),
@@ -369,10 +468,16 @@ export default function LeaveMemory() {
         );
       }
 
-      // The submitted memory stays pending until approved.
+      /*
+       * Successful submission:
+       * Close the modal and show the success message
+       * underneath the "Leave us a memory" button.
+       */
+
       setName("");
       setMessage("");
       setWebsite("");
+
       setModalOpen(false);
 
       setNotice({
@@ -380,7 +485,10 @@ export default function LeaveMemory() {
         message: copy.success,
       });
     } catch (error) {
-      console.error("ON AIR MEMORY SUBMIT ERROR:", error);
+      console.error(
+        "ON AIR MEMORY SUBMIT ERROR:",
+        error
+      );
 
       setNotice({
         type: "error",
@@ -399,41 +507,61 @@ export default function LeaveMemory() {
     >
       {/* SECTION HEADING */}
       <header className="oa-credits-heading">
-        <div className="oa-credits-kicker" dir="ltr">
+        <div
+          className="oa-credits-kicker"
+          dir="ltr"
+        >
           <span className="oa-credits-rec" />
           <span>{copy.eyebrow}</span>
         </div>
 
-        <div className="oa-credits-edition" dir="ltr">
+        <div
+          className="oa-credits-edition"
+          dir="ltr"
+        >
           <span>{copy.index}</span>
           <i />
           <span>24 FPS / FOREVER</span>
         </div>
 
-        <h2 id="oa-credits-title">{copy.title}</h2>
+        <h2 id="oa-credits-title">
+          {copy.title}
+        </h2>
 
         <p>{copy.description}</p>
       </header>
 
       {/* MEMORY ARCHIVE */}
       <div className="oa-credits-archive">
-        {/* ARCHIVE HEADER AND MEMORY COUNT */}
-        <div className="oa-credits-archive-head" dir="ltr">
+
+        {/* ARCHIVE HEADER */}
+        <div
+          className="oa-credits-archive-head"
+          dir="ltr"
+        >
           <div className="oa-credits-archive-label">
-            <span className="oa-credits-index">09</span>
+            <span className="oa-credits-index">
+              09
+            </span>
+
             <span>{copy.reelLabel}</span>
           </div>
 
-          <div className="oa-credits-total" aria-live="polite">
+          <div
+            className="oa-credits-total"
+            aria-live="polite"
+          >
             <strong>
-              {String(approvedMemories.length).padStart(2, "0")}
+              {String(
+                approvedMemories.length
+              ).padStart(2, "0")}
             </strong>
 
             <span>{copy.countLabel}</span>
           </div>
         </div>
 
-        {/* LEAVE A MEMORY BUTTON — MOVED ABOVE THE MESSAGES */}
+        {/* LEAVE MEMORY BUTTON */}
         <div className="oa-credits-cta-wrap">
           <div className="oa-credits-cta-rule" />
 
@@ -446,12 +574,34 @@ export default function LeaveMemory() {
             }}
           >
             <span aria-hidden="true">＋</span>
+
             <strong>{copy.leave}</strong>
+
             <span aria-hidden="true">↗</span>
           </button>
 
           <div className="oa-credits-cta-rule" />
         </div>
+
+        {/* SUCCESS MESSAGE — DIRECTLY UNDER THE BUTTON */}
+        {notice?.type === "success" &&
+          !modalOpen && (
+            <div
+              className="oa-credits-notice is-success"
+              role="status"
+              aria-live="polite"
+            >
+              <p>{notice.message}</p>
+
+              <button
+                type="button"
+                onClick={() => setNotice(null)}
+                aria-label={copy.dismiss}
+              >
+                ×
+              </button>
+            </div>
+          )}
 
         {/* APPROVED MEMORIES */}
         {loading ? (
@@ -460,9 +610,11 @@ export default function LeaveMemory() {
             aria-live="polite"
           >
             <span className="oa-credits-loader" />
+
             <p>{copy.loading}</p>
           </div>
-        ) : loadError && approvedMemories.length === 0 ? (
+        ) : loadError &&
+          approvedMemories.length === 0 ? (
           <div
             className="oa-credits-state"
             aria-live="polite"
@@ -478,7 +630,9 @@ export default function LeaveMemory() {
           </div>
         ) : approvedMemories.length === 0 ? (
           <div className="oa-credits-state">
-            <span className="oa-credits-empty-mark">✳</span>
+            <span className="oa-credits-empty-mark">
+              ✳
+            </span>
 
             <h3>{copy.emptyTitle}</h3>
 
@@ -489,42 +643,45 @@ export default function LeaveMemory() {
             className="oa-credits-list"
             ref={creditsListRef}
           >
-            {approvedMemories.map((memory, index) => (
-              <article
-                className="oa-credits-entry"
-                key={memory.id}
-              >
-                <div
-                  className="oa-credits-entry-number"
-                  dir="ltr"
+            {approvedMemories.map(
+              (memory, index) => (
+                <article
+                  className="oa-credits-entry"
+                  key={memory.id}
                 >
-                  <span>
-                    {String(
-                      approvedMemories.length - index
-                    ).padStart(3, "0")}
-                  </span>
-
-                  <i />
-                </div>
-
-                <div className="oa-credits-entry-copy">
-                  <p className="oa-credits-quote">
-                    {memory.message}
-                  </p>
-
-                  <div className="oa-credits-byline">
-                    <strong>{memory.name}</strong>
-
+                  <div
+                    className="oa-credits-entry-number"
+                    dir="ltr"
+                  >
                     <span>
-                      {formatMemoryDate(
-                        memory.created_at,
-                        language
-                      )}
+                      {String(
+                        approvedMemories.length -
+                          index
+                      ).padStart(3, "0")}
                     </span>
+
+                    <i />
                   </div>
-                </div>
-              </article>
-            ))}
+
+                  <div className="oa-credits-entry-copy">
+                    <p className="oa-credits-quote">
+                      {memory.message}
+                    </p>
+
+                    <div className="oa-credits-byline">
+                      <strong>{memory.name}</strong>
+
+                      <span>
+                        {formatMemoryDate(
+                          memory.created_at,
+                          language
+                        )}
+                      </span>
+                    </div>
+                  </div>
+                </article>
+              )
+            )}
           </div>
         )}
 
@@ -533,28 +690,13 @@ export default function LeaveMemory() {
           className="oa-credits-archive-foot"
           dir="ltr"
         >
-          <span>ON AIR — THE STORY CONTINUES</span>
+          <span>
+            ON AIR — THE STORY CONTINUES
+          </span>
+
           <span>{copy.endLine}</span>
         </div>
       </div>
-
-      {/* SUCCESS / ERROR NOTICE */}
-      {notice && (
-        <div
-          className={`oa-credits-notice is-${notice.type}`}
-          role="status"
-        >
-          <p>{notice.message}</p>
-
-          <button
-            type="button"
-            onClick={() => setNotice(null)}
-            aria-label={copy.dismiss}
-          >
-            ×
-          </button>
-        </div>
-      )}
 
       {/* MEMORY FORM MODAL */}
       {modalOpen && (
@@ -563,7 +705,9 @@ export default function LeaveMemory() {
           onMouseDown={(
             event: ReactMouseEvent<HTMLDivElement>
           ) => {
-            if (event.target === event.currentTarget) {
+            if (
+              event.target === event.currentTarget
+            ) {
               setModalOpen(false);
             }
           }}
@@ -578,7 +722,9 @@ export default function LeaveMemory() {
               className="oa-credits-modal-top"
               dir="ltr"
             >
-              <span>NEW MEMORY / ARCHIVE 009</span>
+              <span>
+                NEW MEMORY / ARCHIVE 009
+              </span>
 
               <button
                 type="button"
@@ -605,6 +751,7 @@ export default function LeaveMemory() {
               className="oa-credits-form"
               onSubmit={handleSubmit}
             >
+              {/* ERROR MESSAGE INSIDE THE FORM */}
               {notice?.type === "error" && (
                 <p
                   className="oa-credits-form-error"
@@ -623,7 +770,9 @@ export default function LeaveMemory() {
                 value={name}
                 onChange={(
                   event: ChangeEvent<HTMLInputElement>
-                ) => setName(event.target.value)}
+                ) => {
+                  setName(event.target.value);
+                }}
                 placeholder={copy.namePlaceholder}
                 maxLength={MAX_NAME_LENGTH}
                 autoComplete="name"
@@ -646,7 +795,9 @@ export default function LeaveMemory() {
                 value={message}
                 onChange={(
                   event: ChangeEvent<HTMLTextAreaElement>
-                ) => setMessage(event.target.value)}
+                ) => {
+                  setMessage(event.target.value);
+                }}
                 placeholder={copy.messagePlaceholder}
                 maxLength={MAX_MESSAGE_LENGTH}
                 rows={5}
@@ -659,7 +810,9 @@ export default function LeaveMemory() {
                 value={website}
                 onChange={(
                   event: ChangeEvent<HTMLInputElement>
-                ) => setWebsite(event.target.value)}
+                ) => {
+                  setWebsite(event.target.value);
+                }}
                 tabIndex={-1}
                 autoComplete="off"
                 aria-hidden="true"
@@ -672,14 +825,16 @@ export default function LeaveMemory() {
                   className="oa-credits-cancel"
                   onClick={() => setModalOpen(false)}
                   disabled={submitting}
-                >
+           >
                   {copy.cancel}
                 </button>
 
                 <button
                   type="submit"
                   className="oa-credits-submit"
-                  disabled={submitting || !isConfigured}
+                  disabled={
+                    submitting || !isConfigured
+                  }
                 >
                   {submitting
                     ? copy.submitting
